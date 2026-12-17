@@ -1,0 +1,67 @@
+<%- include('partials/head') %>
+<%- include('partials/site-header') %>
+<main>
+<%- include('partials/insights-nav') %>
+<section class="section" style="padding-top:40px">
+<div class="wrap narrow stack" style="gap:24px">
+<p class="post-meta"><a href="/insights/competitions">Writing competitions</a></p>
+<h2 style="font-size:36px"><%= comp.title %></h2>
+<% if (comp.theme) { %><p class="lead"><%= comp.theme %></p><% } %>
+
+<div class="grid small">
+<div class="tile"><p class="muted small-text">Cash prize</p><p class="v" style="font-size:24px"><%= comp.prize_amount ? h.money(comp.prize_amount, comp.prize_currency) : 'To be announced' %></p></div>
+<div class="tile"><p class="muted small-text">Who can enter</p><p class="v" style="font-size:20px"><%= h.AUDIENCES[comp.audience] %></p></div>
+<div class="tile"><p class="muted small-text">Closing date</p><p class="v" style="font-size:20px"><%= comp.closes_on ? h.date(comp.closes_on) : 'To be announced' %></p></div>
+</div>
+
+<% if (comp.description) { %><div class="prose"><%- content.renderMarkdown(comp.description) %></div><% } %>
+<% if (comp.rules) { %><details class="card" open><summary style="font-weight:600;cursor:pointer">Rules</summary><div class="prose" style="margin-top:12px"><%- content.renderMarkdown(comp.rules) %></div></details><% } %>
+
+<% if (winners.length) { %>
+<section class="panel">
+<h2>Winners</h2>
+<% winners.forEach(w => { %>
+<p><strong><%= w.name %></strong><%= w.university ? ', ' + w.university : '' %> · <span class="muted"><%= w.category === 'university' ? 'University category' : 'Public category' %></span><br>
+<% if (w.post_slug) { %><a href="/insights/articles/<%= w.post_slug %>">Read “<%= w.title %>”</a><% } else { %>“<%= w.title %>”<% } %></p>
+<% }) %>
+</section>
+<% } %>
+
+<div id="enter"></div>
+<% if (error && !accepting) { %><div class="alert error" role="alert"><%= error %></div><% } %>
+<% if (submitted) { %>
+<div class="alert success" role="status">Thank you. Your entry has been received. We'll contact you by email if you're shortlisted or win.</div>
+<% } else if (accepting) { %>
+<form class="panel" method="post" action="/insights/competitions/<%= comp.slug %>/enter">
+<h2>Submit your entry</h2>
+<p class="muted small-text">One entry per person. At least 300 words. You can use simple formatting: a blank line starts a new paragraph, **bold** makes text bold, and ## starts a heading.</p>
+<% if (error) { %><div class="alert error" role="alert"><%= error %></div><% } %>
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<div class="form">
+<label>Full name<input name="name" value="<%= form.name || '' %>" autocomplete="name" required></label>
+<label>Email<input type="email" name="email" value="<%= form.email || '' %>" autocomplete="email" required></label>
+<label>Phone or WhatsApp<input name="phone" value="<%= form.phone || '' %>" autocomplete="tel"></label>
+<label>Category<select name="category">
+<% if (comp.audience !== 'university') { %><option value="public"<%= form.category === 'public' ? ' selected' : '' %>>General public</option><% } %>
+<% if (comp.audience !== 'public') { %><option value="university"<%= form.category === 'university' ? ' selected' : '' %>>University student</option><% } %>
+</select></label>
+<% if (comp.audience !== 'public') { %><label class="full">University (if you are a student)<input name="university" value="<%= form.university || '' %>" placeholder="e.g. Sokoine University of Agriculture"></label><% } %>
+<label class="full">Title of your entry<input name="title" value="<%= form.title || '' %>" required></label>
+<label class="full">Your entry<textarea name="body" rows="16" required><%= form.body || '' %></textarea></label>
+<label class="full check"><input type="checkbox" name="agree" value="yes"> I accept the rules, and this is my own original work. KilimoSA may publish my entry with my name.</label>
+<label class="full check"><input type="checkbox" name="adult" value="yes"> I am 18 or older.</label>
+</div>
+<div class="row"><button class="btn" type="submit">Submit entry</button></div>
+</form>
+<% } else if (comp.status === 'open' && comp.opens_on && new Date(comp.opens_on) > new Date()) { %>
+<p class="alert info">Entries open on <%= h.date(comp.opens_on) %>.</p>
+<% } else if (comp.status === 'open') { %>
+<p class="alert info">Entries for this competition have closed. Winners will be announced here.</p>
+<% } else if (comp.status === 'judging') { %>
+<p class="alert info">Entries are closed and the judges are reading. Winners will be announced here.</p>
+<% } %>
+</div>
+</section>
+<%- include('partials/subscribe') %>
+</main>
+<%- include('partials/site-footer') %>

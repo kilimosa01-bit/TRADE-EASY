@@ -1,0 +1,67 @@
+<%- include('partials/app-start') %>
+<div class="row between">
+<div class="stack" style="gap:4px">
+<h1><%= listing.commodity %><%= listing.grade ? ' · ' + listing.grade : '' %></h1>
+<p class="muted small-text"><span class="chip green"><%= h.SCOPES[listing.market_scope] %></span> Listed by <a href="/members/<%= listing.supplier_id %>"><%= listing.supplier_company || listing.supplier_name %></a> <span class="star"><%= h.stars(listing.rating) %></span> · <%= listing.status === 'open' ? 'Open' : 'Closed' %></p>
+</div>
+<% if (isOwner && listing.status === 'open') { %>
+<form method="post" action="/listings/<%= listing.id %>/close"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn danger" type="submit">Close listing</button></form>
+<% } %>
+</div>
+
+<div class="grid small">
+<div class="tile"><p class="muted small-text">Quantity</p><p class="v"><%= h.qty(listing.quantity, listing.unit) %></p></div>
+<div class="tile"><p class="muted small-text">Asking price</p><p class="v"><%= h.money(listing.price_per_unit, listing.currency) %>/<%= listing.unit %></p></div>
+<div class="tile"><p class="muted small-text">Location</p><p class="v" style="font-size:22px"><%= listing.location || listing.supplier_region || '—' %></p></div>
+<div class="tile"><p class="muted small-text">Available from</p><p class="v" style="font-size:22px"><%= h.date(listing.available_from) %></p></div>
+</div>
+<% if (listing.notes) { %><section class="panel"><h2>Notes from the supplier</h2><p style="white-space:pre-line"><%= listing.notes %></p></section><% } %>
+
+<% if (user.role === 'buyer' && listing.status === 'open') { %>
+<form class="panel" method="post" action="/listings/<%= listing.id %>/offers">
+<h2>Make an offer</h2>
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<div class="form">
+<label>Quantity (<%= h.UNIT_SHORT[listing.unit] %>, up to <%= h.num(listing.quantity) %>)<input name="quantity" inputmode="decimal" value="<%= Number(listing.quantity) %>" required></label>
+<label>Your price (<%= listing.currency %> per <%= listing.unit %>)<input name="price_per_unit" inputmode="decimal" value="<%= Number(listing.price_per_unit) %>" required></label>
+<label>Delivery<select name="delivery_term"><% h.DELIVERY_TERMS.forEach(d => { %><option><%= d %></option><% }) %></select></label>
+<label>Deliver to<input name="destination" placeholder="Town, region, country or port"></label>
+<label class="full">Message to the supplier<textarea name="message" placeholder="Packing, shipment month, documents you need…"></textarea></label>
+</div>
+<div class="row"><button class="btn" type="submit"<%= user.status !== 'verified' ? ' disabled' : '' %>>Send offer</button><% if (user.status !== 'verified') { %><span class="muted small-text">Available once your account is verified.</span><% } %></div>
+</form>
+<% } %>
+
+<% if (offers.length) { %>
+<section class="panel">
+<h2><%= isOwner || user.role === 'admin' ? 'Offers on this listing' : 'Your offers' %></h2>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr>
+<th scope="col" style="width:30%"><%= isOwner || user.role === 'admin' ? 'Buyer' : 'Sent' %></th>
+<th scope="col" class="r" style="width:14%">Quantity</th>
+<th scope="col" class="r" style="width:16%">Price</th>
+<th scope="col" style="width:18%">Terms</th>
+<th scope="col" style="width:22%">Status</th>
+</tr></thead>
+<tbody>
+<% offers.forEach(o => { %>
+<tr>
+<th scope="row"><% if (o.buyer_name) { %><a href="/members/<%= o.buyer_id %>"><%= o.buyer_company || o.buyer_name %></a> <span class="star small-text"><%= h.stars(o.rating) %></span><% } else { %><%= h.date(o.created_at) %><% } %></th>
+<td class="r"><%= h.qty(o.quantity, listing.unit) %></td>
+<td class="r"><%= h.money(o.price_per_unit, listing.currency) %>/<%= listing.unit %></td>
+<td><%= o.delivery_term || '—' %><%= o.destination ? ' · ' + o.destination : '' %></td>
+<td>
+<% if (isOwner && o.status === 'pending') { %>
+<div class="row" style="gap:8px">
+<form method="post" action="/offers/<%= o.id %>/accept"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn small" type="submit">Accept</button></form>
+<form method="post" action="/offers/<%= o.id %>/reject"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn ghost small" type="submit">Decline</button></form>
+</div>
+<% } else { %><span class="chip <%= o.status === 'accepted' ? 'green' : o.status === 'pending' ? 'amber' : '' %>"><%= h.cap(o.status) %></span><% } %>
+</td>
+</tr>
+<% }) %>
+</tbody>
+</table></div>
+</section>
+<% } %>
+<%- include('partials/app-end') %>

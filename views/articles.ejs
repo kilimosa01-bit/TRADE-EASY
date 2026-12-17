@@ -1,0 +1,19 @@
+<%- include('partials/head') %>
+<%- include('partials/site-header') %>
+<main>
+<%- include('partials/insights-nav') %>
+<section class="section" style="padding-top:40px">
+<div class="wrap stack" style="gap:28px">
+<% if (categories.length) { %>
+<nav class="chips" aria-label="Article topics">
+<a class="chip<%= !category ? ' green' : '' %>" href="/insights/articles">All topics</a>
+<% categories.forEach(c => { %><a class="chip<%= category === c ? ' green' : '' %>" href="/insights/articles?category=<%= encodeURIComponent(c) %>"><%= c %></a><% }) %>
+</nav>
+<% } %>
+<% if (!posts.length) { %><p class="empty">No articles here yet.</p><% } %>
+<div class="post-grid"><% posts.forEach(p => { %><%- include('partials/post-card', { p }) %><% }) %></div>
+</div>
+</section>
+<%- include('partials/subscribe') %>
+</main>
+<%- include('partials/site-footer') %>

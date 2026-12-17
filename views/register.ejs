@@ -1,0 +1,46 @@
+<%- include('partials/head') %>
+<div class="auth">
+<div class="auth-side">
+<a href="/" style="color:#fff;text-decoration:none;font:700 20px 'Source Serif 4',Georgia,serif">← Back to KilimoSA</a>
+<div class="stack" style="max-width:460px">
+<% if (form.role === 'reader') { %>
+<h2 style="font-size:34px">Read KilimoSA Insights</h2>
+<p>A free reader account opens all members' articles and videos. Upgrade to Premium any time for every analysis and winning competition entry.</p>
+<% } else { %>
+<h2 style="font-size:34px">Join the trusted trade network</h2>
+<p>Create your account, then KilimoSA verifies your details. Once approved you can list produce, make offers or fund deals. Just want to read Insights? Choose <strong>Reader</strong>.</p>
+<% } %>
+</div>
+<p class="small-text">Questions? <a href="mailto:<%= contact.email %>" style="color:#C9D3CE"><%= contact.email %></a> · <%= contact.whatsapp %></p>
+</div>
+<div class="auth-main">
+<form class="auth-card" method="post" action="/register">
+<a class="logo" href="/"><img src="/logo.png" alt="KilimoSA, Trade Easy"></a>
+<h1 style="font-size:28px">Create your account</h1>
+<% if (error) { %><div class="alert error" role="alert"><%= error %></div><% } %>
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<input type="hidden" name="next" value="<%= next %>">
+<fieldset style="border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:8px">
+<legend style="font-size:14px;font-weight:500;margin-bottom:8px">I am a</legend>
+<div class="role-pick">
+<% ['supplier','buyer','financier','reader'].forEach(r => { %>
+<input type="radio" id="role-<%= r %>" name="role" value="<%= r %>" <%= form.role === r ? 'checked' : '' %>><label for="role-<%= r %>"><%= h.cap(r) %></label>
+<% }) %>
+</div>
+</fieldset>
+<div class="form">
+<label>Full name<input name="name" value="<%= form.name || '' %>" autocomplete="name" required></label>
+<label>Company, cooperative or farm (optional for readers)<input name="company" value="<%= form.company || '' %>" autocomplete="organization"></label>
+<label>Email<input type="email" name="email" value="<%= form.email || '' %>" autocomplete="email" required></label>
+<label>Phone or WhatsApp<input name="phone" value="<%= form.phone || '' %>" autocomplete="tel"></label>
+<label>Country<input name="country" value="<%= form.country || '' %>" autocomplete="country-name"></label>
+<label>Region or city<input name="region" value="<%= form.region || '' %>"></label>
+<label class="full">Password (at least 8 characters)<input type="password" name="password" autocomplete="new-password" minlength="8" required></label>
+</div>
+<button class="btn" type="submit">Create account</button>
+<p class="muted small-text" style="text-align:center">Already a member? <a href="/login">Sign in</a></p>
+</form>
+</div>
+</div>
+</body>
+</html>

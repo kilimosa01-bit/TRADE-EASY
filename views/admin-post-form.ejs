@@ -1,0 +1,43 @@
+<%- include('partials/app-start') %>
+<div class="row between">
+<div class="stack" style="gap:4px">
+<p class="small-text"><a href="/admin/insights">← Insights</a></p>
+<h1><%= post.id ? 'Edit article' : 'New article' %></h1>
+<% if (post.id) { %><p class="muted small-text"><span class="chip <%= post.status === 'published' ? 'green' : '' %>"><%= post.status === 'published' ? 'Published' : 'Draft' %></span> <% if (post.slug) { %><a href="/insights/articles/<%= post.slug %>" target="_blank" rel="noopener">Preview the page ↗</a><% } %></p><% } %>
+</div>
+</div>
+<form class="panel" method="post" action="/admin/posts<%= post.id ? '/' + post.id : '' %>">
+<% if (error) { %><div class="alert error" role="alert"><%= error %></div><% } %>
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<div class="form">
+<label class="full">Title<input name="title" value="<%= post.title || '' %>" required></label>
+<label class="full">Short summary (shown on cards and under the title)<input name="summary" value="<%= post.summary || '' %>" maxlength="400"></label>
+<label>Topic<input name="category" value="<%= post.category || '' %>" placeholder="e.g. Market news, Coffee, Finance" list="topics"></label>
+<datalist id="topics"><option>Market news</option><option>Prices</option><option>Coffee</option><option>Cashew</option><option>Grains and pulses</option><option>Trade finance</option><option>Exporting</option><option>Competition winners</option></datalist>
+<label>Author name<input name="author_name" value="<%= post.author_name || '' %>"></label>
+<label>Who can read it<select name="access"><% Object.entries(h.ARTICLE_ACCESS).forEach(([k, v]) => { %><option value="<%= k %>"<%= (post.access || 'free') === k ? ' selected' : '' %>><%= v %></option><% }) %></select></label>
+<label class="full">Cover image link (optional, must start with https://)<input name="cover_url" value="<%= post.cover_url || '' %>" placeholder="https://…"></label>
+<label class="full">Article
+<textarea name="body" rows="22" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px"><%= post.body || '' %></textarea>
+</label>
+</div>
+<details class="small-text muted"><summary style="cursor:pointer">Formatting help</summary>
+<p style="margin-top:8px">A blank line starts a new paragraph. <code>## Heading</code> makes a heading. <code>**bold**</code> and <code>*italic*</code>. <code>- item</code> makes a bullet list. <code>[text](https://link)</code> makes a link. <code>&gt; quote</code> makes a quote.</p>
+</details>
+<div class="row">
+<button class="btn ghost" type="submit" name="action" value="save">Save draft</button>
+<% if (post.status === 'published') { %>
+<button class="btn" type="submit" name="action" value="save">Save changes</button>
+<button class="btn danger" type="submit" name="action" value="unpublish">Unpublish</button>
+<% } else { %>
+<button class="btn" type="submit" name="action" value="publish">Publish</button>
+<% } %>
+</div>
+</form>
+<% if (post.id) { %>
+<form method="post" action="/admin/posts/<%= post.id %>/delete" class="row">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<button class="linkbtn" type="submit" style="color:var(--red)">Delete this article</button>
+</form>
+<% } %>
+<%- include('partials/app-end') %>

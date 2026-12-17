@@ -1,0 +1,20 @@
+<%- include('partials/app-start') %>
+<h1>New listing</h1>
+<form class="panel" method="post" action="/listings">
+<% if (error) { %><div class="alert error" role="alert"><%= error %></div><% } %>
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<div class="form">
+<label>Commodity<input name="commodity" value="<%= form.commodity || '' %>" placeholder="e.g. Cashew kernels" required></label>
+<label>Grade or quality<input name="grade" value="<%= form.grade || '' %>" placeholder="e.g. W320"></label>
+<label>Quantity<input name="quantity" inputmode="decimal" value="<%= form.quantity || '' %>" required></label>
+<label>Unit<select name="unit"><% Object.entries(h.UNITS).forEach(([k, v]) => { %><option value="<%= k %>"<%= form.unit === k ? ' selected' : '' %>><%= v %></option><% }) %></select></label>
+<label>Asking price per unit<input name="price_per_unit" inputmode="decimal" value="<%= form.price_per_unit || '' %>" required></label>
+<label>Currency<select name="currency"><% h.CURRENCIES.forEach(c => { %><option<%= form.currency === c ? ' selected' : '' %>><%= c %></option><% }) %></select></label>
+<label>Who can buy<select name="market_scope"><% Object.entries(h.SCOPES).forEach(([k, v]) => { %><option value="<%= k %>"<%= form.market_scope === k ? ' selected' : '' %>><%= v %></option><% }) %></select></label>
+<label>Location<input name="location" value="<%= form.location || '' %>" placeholder="e.g. Mtwara, Kariakoo market"></label>
+<label>Available from<input type="date" name="available_from" value="<%= form.available_from || '' %>"></label>
+<label class="full">Notes for buyers<textarea name="notes" placeholder="Moisture, packing, certificates, delivery terms…"><%= form.notes || '' %></textarea></label>
+</div>
+<div class="row"><button class="btn" type="submit">Publish listing</button><a class="btn ghost" href="/dashboard">Cancel</a></div>
+</form>
+<%- include('partials/app-end') %>

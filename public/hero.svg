@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Farm fields">
+<rect width="800" height="600" fill="#E2EDDA"/>
+<circle cx="640" cy="130" r="60" fill="#F7E7B4"/>
+<path d="M0 300 Q200 240 400 290 T800 270 V600 H0Z" fill="#B9D98F"/>
+<path d="M0 360 Q220 310 420 360 T800 340 V600 H0Z" fill="#8BC53F"/>
+<path d="M0 430 Q240 390 460 430 T800 420 V600 H0Z" fill="#5E9A2C"/>
+<g stroke="#3D7A1C" stroke-width="6" stroke-linecap="round" opacity=".55">
+<path d="M40 470 L780 450"/><path d="M20 510 L790 490"/><path d="M0 550 L800 530"/><path d="M0 590 L800 570"/>
+</g>
+<g fill="#2F6115"><rect x="560" y="238" width="120" height="70" rx="4"/><path d="M550 240 L620 200 L690 240Z"/></g>
+<rect x="600" y="268" width="40" height="40" fill="#E2EDDA"/>
+</svg>

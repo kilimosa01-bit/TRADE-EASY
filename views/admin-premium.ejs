@@ -1,0 +1,115 @@
+<%- include('partials/app-start') %>
+<div class="row between">
+<div class="stack" style="gap:4px"><h1>Premium</h1><p class="muted small-text">Paid subscriptions to Premium articles and videos.</p></div>
+<a class="btn ghost" href="/insights/premium" target="_blank" rel="noopener">View Premium page ↗</a>
+</div>
+
+<div class="grid small">
+<div class="tile"><p class="muted small-text">Active Premium readers</p><p class="v"><%= active.length %></p></div>
+<div class="tile"><p class="muted small-text">Payments to confirm</p><p class="v"><%= pending.length %></p></div>
+<div class="tile"><p class="muted small-text">Confirmed this month</p><p class="v" style="font-size:22px"><%= h.moneyList(revenue) %></p></div>
+</div>
+
+<section class="panel">
+<h2>Payments waiting for confirmation</h2>
+<% if (!pending.length) { %><p class="empty">Nothing to confirm.</p><% } %>
+<% pending.forEach(r => { %>
+<div class="card stack" style="padding:16px;gap:10px">
+<div class="row between">
+<div class="stack" style="gap:2px">
+<p style="font-weight:600"><%= r.name %> · <%= r.email %><%= r.phone ? ' · ' + r.phone : '' %></p>
+<p class="small-text"><strong><%= h.cap(r.plan) %></strong> · <%= h.money(r.amount, r.currency) %> · <%= r.method %> · ref <strong><%= r.reference %></strong> · sent <%= h.date(r.created_at) %></p>
+<p class="muted small-text">Check this reference in your mobile money or bank statement before confirming.</p>
+</div>
+</div>
+<div class="row">
+<form method="post" action="/admin/premium/requests/<%= r.id %>/activate" class="row" style="gap:8px">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<label class="row" style="gap:8px"><span class="small-text muted">Note</span><input name="note" placeholder="optional"></label>
+<button class="btn small" type="submit">Payment received: switch on Premium</button>
+</form>
+<form method="post" action="/admin/premium/requests/<%= r.id %>/decline">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<input type="hidden" name="note" value="Payment not found">
+<button class="btn danger small" type="submit">Payment not found</button>
+</form>
+</div>
+</div>
+<% }) %>
+</section>
+
+<form class="panel" method="post" action="/admin/premium/settings">
+<h2>Prices and payment instructions</h2>
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<div class="form">
+<label>Monthly price<input name="premium_monthly" inputmode="decimal" value="<%= settings.premium_monthly || '' %>" placeholder="Leave empty to hide"></label>
+<label>Yearly price<input name="premium_yearly" inputmode="decimal" value="<%= settings.premium_yearly || '' %>" placeholder="Leave empty to hide"></label>
+<label>Currency<select name="premium_currency"><% h.CURRENCIES.forEach(c => { %><option<%= (settings.premium_currency || 'TZS') === c ? ' selected' : '' %>><%= c %></option><% }) %></select></label>
+<label class="full">How to pay (shown to readers)<textarea name="premium_instructions" rows="5" placeholder="e.g. Pay by M-Pesa to Lipa Namba 123456 (KilimoSA), or by bank transfer to … Then enter the transaction ID below."><%= settings.premium_instructions || '' %></textarea></label>
+</div>
+<div class="row"><button class="btn" type="submit">Save</button></div>
+</form>
+
+<form class="panel" method="post" action="/admin/premium/grant">
+<h2>Give free Premium</h2>
+<p class="muted small-text">For competition winners, partners or reviewers. The person needs a KilimoSA account first; a free reader account is enough.</p>
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<div class="form">
+<label>Their account email<input type="email" name="email" required></label>
+<label>Months<input name="months" inputmode="numeric" value="3" required></label>
+</div>
+<div class="row"><button class="btn" type="submit">Give Premium</button></div>
+</form>
+
+<section class="panel">
+<h2>Active Premium readers</h2>
+<% if (!active.length) { %><p class="empty">No active Premium readers yet.</p><% } else { %>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr>
+<th scope="col" style="width:30%">Name</th>
+<th scope="col" style="width:34%">Email</th>
+<th scope="col" style="width:18%">Premium until</th>
+<th scope="col" class="r" style="width:18%"><br></th>
+</tr></thead>
+<tbody>
+<% active.forEach(u => { %>
+<tr>
+<th scope="row"><%= u.name %></th>
+<td><%= u.email %></td>
+<td><%= h.date(u.premium_until) %></td>
+<td class="r"><form method="post" action="/admin/premium/users/<%= u.id %>/revoke"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="linkbtn" type="submit">Switch off</button></form></td>
+</tr>
+<% }) %>
+</tbody>
+</table></div>
+<% } %>
+</section>
+
+<% if (history.length) { %>
+<section class="panel">
+<h2>Payment history</h2>
+<div class="tbl-wrap"><table class="tbl" style="min-width:760px">
+<thead><tr>
+<th scope="col" style="width:16%">Date</th>
+<th scope="col" style="width:26%">Reader</th>
+<th scope="col" style="width:12%">Plan</th>
+<th scope="col" class="r" style="width:16%">Amount</th>
+<th scope="col" style="width:16%">Reference</th>
+<th scope="col" style="width:14%">Result</th>
+</tr></thead>
+<tbody>
+<% history.forEach(r => { %>
+<tr>
+<th scope="row"><%= h.date(r.handled_at) %></th>
+<td><%= r.name %><br><span class="muted small-text"><%= r.email %></span></td>
+<td><%= h.cap(r.plan) %></td>
+<td class="r"><%= h.money(r.amount, r.currency) %></td>
+<td><%= r.reference %></td>
+<td><span class="chip <%= r.status === 'activated' ? 'green' : 'red' %>"><%= r.status === 'activated' ? 'Confirmed' : 'Declined' %></span></td>
+</tr>
+<% }) %>
+</tbody>
+</table></div>
+</section>
+<% } %>
+<%- include('partials/app-end') %>

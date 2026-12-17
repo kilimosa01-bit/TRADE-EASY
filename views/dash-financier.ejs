@@ -1,0 +1,53 @@
+<%- include('partials/app-start') %>
+<%- include('partials/dash-top', {}) %>
+
+<div class="grid small">
+<div class="tile"><p class="muted small-text">Capital deployed now</p><p class="v"><%= h.moneyList(deployed) %></p></div>
+<div class="tile"><p class="muted small-text">Deals funded</p><p class="v"><%= portfolio.length %></p></div>
+<div class="tile"><p class="muted small-text">Deals open for funding</p><p class="v"><%= deals.length %></p></div>
+<div class="tile"><p class="muted small-text">Your rating</p><p class="v star"><%= rating.count ? '★ ' + rating.avg.toFixed(1) : '—' %></p><p class="muted small-text"><%= rating.count %> rating<%= rating.count === 1 ? '' : 's' %></p></div>
+</div>
+
+<section class="panel">
+<h2>Contracted deals open for funding</h2>
+<% if (!deals.length) { %><p class="empty">No deals are waiting for funding right now.</p><% } else { %>
+<div class="tbl-wrap"><table class="tbl" style="min-width:820px">
+<thead><tr>
+<th scope="col" style="width:24%">Deal</th>
+<th scope="col" class="r" style="width:13%">Amount</th>
+<th scope="col" style="width:9%">Term</th>
+<th scope="col" class="r" style="width:9%">Return</th>
+<th scope="col" style="width:16%">Supplier</th>
+<th scope="col" style="width:16%">Buyer</th>
+<th scope="col" class="r" style="width:13%"><br></th>
+</tr></thead>
+<tbody>
+<% deals.forEach(d => { %>
+<tr>
+<th scope="row"><a href="/trades/<%= d.id %>">KS-<%= String(d.id).padStart(4, '0') %></a> · <%= d.commodity %>, <%= h.qty(d.quantity, d.unit) %></th>
+<td class="r"><%= h.money(d.funding_amount, d.currency) %></td>
+<td><%= d.funding_term_days %> days</td>
+<td class="r"><%= h.num(d.funding_return_pct) %>%</td>
+<td><%= d.supplier_company || d.supplier_name %><br><span class="star small-text"><%= h.stars(d.supplierRating) %></span></td>
+<td><%= d.buyer_company || d.buyer_name %><br><span class="star small-text"><%= h.stars(d.buyerRating) %></span></td>
+<td class="r"><a class="btn small" href="/trades/<%= d.id %>">Review deal</a></td>
+</tr>
+<% }) %>
+</tbody>
+</table></div>
+<% } %>
+<p class="muted small-text">Returns are not guaranteed. Funding commitments are recorded here; KilimoSA arranges the transfers.</p>
+</section>
+
+<section class="panel">
+<h2>My funded deals</h2>
+<% if (!portfolio.length) { %><p class="empty">You have not funded a deal yet.</p><% } else { %>
+<% portfolio.forEach(t => { const i = h.TRADE_STEPS.indexOf(t.status); const pct = t.status === 'cancelled' ? 0 : Math.round(((i + 1) / h.TRADE_STEPS.length) * 100); %>
+<div class="stack" style="gap:8px">
+<div class="row between small-text"><a href="/trades/<%= t.id %>" style="font-weight:600">KS-<%= String(t.id).padStart(4, '0') %> · <%= t.commodity %> · <%= h.money(t.funding_amount, t.currency) %></a><span class="muted"><%= h.STATUS_LABELS[t.status] %> · <%= h.FUNDING_LABELS[t.funding_status] %></span></div>
+<div style="height:8px;background:var(--line2);border-radius:99px" role="progressbar" aria-valuenow="<%= pct %>" aria-valuemin="0" aria-valuemax="100" aria-label="Deal progress"><div style="width:<%= pct %>%;height:8px;background:var(--brand);border-radius:99px"></div></div>
+</div>
+<% }) %>
+<% } %>
+</section>
+<%- include('partials/app-end') %>

@@ -1,0 +1,42 @@
+<%- include('partials/head') %>
+<div class="auth">
+<div class="auth-side">
+<a href="/" style="color:#fff;text-decoration:none;font:700 20px 'Source Serif 4',Georgia,serif">← Back to KilimoSA</a>
+<div class="stack" style="max-width:460px">
+<h2 style="font-size:34px">Trade with partners you can trust</h2>
+<p>Every member is verified. After each trade, suppliers, buyers and financiers rate each other, so everyone can see who delivers.</p>
+</div>
+<p class="small-text">Need help? <a href="mailto:<%= contact.email %>" style="color:#C9D3CE"><%= contact.email %></a> · <%= contact.whatsapp %></p>
+</div>
+<div class="auth-main">
+<form class="auth-card" method="post" action="/login">
+<a class="logo" href="/"><img src="/logo.png" alt="KilimoSA, Trade Easy"></a>
+<h1 style="font-size:28px">Sign in</h1>
+<%- include('partials/flash') %>
+<% if (error) { %><div class="alert error" role="alert"><%= error %></div><% } %>
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<input type="hidden" name="next" value="<%= next %>">
+<label>Email<input type="email" name="email" value="<%= email %>" autocomplete="email" required></label>
+<label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+<button class="btn" type="submit">Sign in</button>
+<p class="muted small-text" style="text-align:center">New to KilimoSA? <a href="/register">Create an account</a></p>
+</form>
+<% if (demo) { %>
+<section class="auth-card" aria-labelledby="demo-h" style="margin-top:20px">
+<h2 id="demo-h" style="font-size:20px">Preview: try a demo account</h2>
+<p class="muted small-text">These sample accounts and trades are for previewing only. All use the password <strong><%= demo.password %></strong>.</p>
+<% demo.accounts.forEach(a => { %>
+<form method="post" action="/login" class="row between" style="border-top:1px solid var(--line2);padding-top:10px">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<input type="hidden" name="email" value="<%= a.email %>">
+<input type="hidden" name="password" value="<%= demo.password %>">
+<span class="small-text"><strong><%= h.cap(a.role) %></strong> · <%= a.company.replace(' (demo)', '') %></span>
+<button class="btn small" type="submit">Sign in</button>
+</form>
+<% }) %>
+</section>
+<% } %>
+</div>
+</div>
+</body>
+</html>

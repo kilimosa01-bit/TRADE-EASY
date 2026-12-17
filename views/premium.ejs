@@ -1,0 +1,77 @@
+<%- include('partials/head') %>
+<%- include('partials/site-header') %>
+<main>
+<%- include('partials/insights-nav') %>
+<section class="section" style="padding-top:40px">
+<div class="wrap stack" style="gap:32px">
+<div class="stack" style="gap:12px;max-width:760px">
+<p class="badge-premium" style="align-self:flex-start">KilimoSA Premium</p>
+<h2 style="font-size:38px">Analysis you can trade on</h2>
+<p class="lead" style="max-width:none">Premium gives you every KilimoSA market analysis and every winning entry from our monthly writing competitions, in full.</p>
+<ul class="muted" style="margin:0;padding-left:20px;line-height:1.9">
+<li>Full access to all Premium articles<%= counts.premium ? ' (' + counts.premium + ' published so far)' : '' %></li>
+<li>Prize-winning writing from the public and university students</li>
+<li>Premium videos</li>
+<li>Your subscription also supports the cash prizes for young writers</li>
+</ul>
+</div>
+
+<% if (user && user.isPremium && user.role !== 'admin') { %>
+<div class="alert success">You're a Premium subscriber until <strong><%= h.date(user.premium_until) %></strong>. Enjoy reading.</div>
+<% } %>
+
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+<div class="card plan">
+<p class="eyebrow">Monthly</p>
+<p class="price"><%= premium.monthly ? h.money(premium.monthly, premium.currency) : 'Price coming soon' %></p>
+<p class="muted small-text">Billed each month. Renew whenever you like.</p>
+</div>
+<div class="card plan" style="border-color:var(--brand)">
+<p class="eyebrow">Yearly</p>
+<p class="price"><%= premium.yearly ? h.money(premium.yearly, premium.currency) : 'Price coming soon' %></p>
+<p class="muted small-text">One payment for 12 months of Premium.</p>
+</div>
+</div>
+
+<section class="panel" id="pay">
+<h2 style="font-size:22px;font-family:'Source Serif 4',Georgia,serif">How to subscribe</h2>
+<% if (!premium.monthly && !premium.yearly) { %>
+<p class="muted">Premium subscriptions open soon. <a href="#subscribe">Join the free mailing list</a> to hear first.</p>
+<% } else if (!user) { %>
+<ol style="margin:0;padding-left:20px;line-height:1.9">
+<li>Create a free reader account, or sign in.</li>
+<li>Pay for your plan and send us the payment reference.</li>
+<li>We confirm your payment and switch on Premium.</li>
+</ol>
+<div class="row"><a class="btn" href="/register?role=reader&next=/insights/premium">Create a free account</a><a class="btn ghost" href="/login?next=/insights/premium">Sign in</a></div>
+<% } else if (pending) { %>
+<div class="alert info">Your payment (<%= h.cap(pending.plan) %>, <%= h.money(pending.amount, pending.currency) %>, ref <%= pending.reference %>) is waiting to be confirmed. We'll switch on Premium as soon as it's checked.</div>
+<% } else { %>
+<p><strong>Step 1: pay.</strong></p>
+<div class="card" style="white-space:pre-line;background:var(--bg)"><%= premium.instructions || 'Payment details will be shown here. Contact ' + contact.email + ' for help.' %></div>
+<p><strong>Step 2: tell us you've paid.</strong></p>
+<form method="post" action="/insights/premium/request" class="form">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<label>Plan<select name="plan">
+<% if (premium.monthly) { %><option value="monthly">Monthly · <%= h.money(premium.monthly, premium.currency) %></option><% } %>
+<% if (premium.yearly) { %><option value="yearly">Yearly · <%= h.money(premium.yearly, premium.currency) %></option><% } %>
+</select></label>
+<label>How you paid<select name="method"><% h.PAYMENT_METHODS.forEach(m => { %><option><%= m %></option><% }) %></select></label>
+<label class="full">Payment reference or transaction ID<input name="reference" required placeholder="e.g. the code in your M-Pesa confirmation message"></label>
+<div class="full"><button class="btn" type="submit">Send for confirmation</button></div>
+</form>
+<p class="muted small-text">We usually confirm within one working day. Premium starts when we confirm, so you never lose days.</p>
+<% } %>
+</section>
+
+<% if (latest.length) { %>
+<div class="stack" style="gap:20px">
+<h2 style="font-size:28px">Latest Premium articles</h2>
+<div class="post-grid"><% latest.forEach(p => { %><%- include('partials/post-card', { p }) %><% }) %></div>
+</div>
+<% } %>
+</div>
+</section>
+<%- include('partials/subscribe') %>
+</main>
+<%- include('partials/site-footer') %>

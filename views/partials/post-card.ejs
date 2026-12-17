@@ -1,0 +1,9 @@
+<article class="post-card">
+<% if (p.cover_url) { %><a href="/insights/articles/<%= p.slug %>" class="post-cover" aria-hidden="true" tabindex="-1"><img src="<%= p.cover_url %>" alt="" loading="lazy"></a><% } %>
+<div class="post-body">
+<p class="kicker"><% if (p.access === 'premium') { %><span class="badge-premium">Premium</span> <% } else if (p.access === 'members') { %><span class="badge-members">Members</span> <% } %><%= p.category || 'Insights' %></p>
+<h3><a href="/insights/articles/<%= p.slug %>"><%= p.title %></a></h3>
+<% if (p.summary) { %><p class="standfirst"><%= p.summary %></p><% } %>
+<p class="post-meta"><%= p.author_name ? p.author_name + ' · ' : '' %><%= h.date(p.published_at) %> · <%= content.readingMinutes(p.body) %> min read</p>
+</div>
+</article>

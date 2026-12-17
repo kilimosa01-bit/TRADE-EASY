@@ -1,0 +1,21 @@
+<section class="section tint" id="subscribe">
+<div class="wrap row between" style="align-items:flex-start;gap:40px">
+<div class="stack" style="flex:1 1 380px;gap:10px">
+<h2 style="font-size:30px">Get Insights in your inbox</h2>
+<p class="muted">Free updates when we publish new articles, videos and monthly competitions. You can leave any time. For full access to every analysis, see <a href="/insights/premium">KilimoSA Premium</a>.</p>
+</div>
+<form method="post" action="/insights/subscribe" class="form" style="flex:1 1 420px">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<input type="hidden" name="back" value="<%= path %>">
+<label>Name (optional)<input name="name" autocomplete="name"></label>
+<label>Email<input type="email" name="email" autocomplete="email" required></label>
+<label class="full">I am most interested in<select name="interest">
+<option value="articles">Articles and market news</option>
+<option value="competitions">Writing competitions</option>
+<option value="premium">Premium analysis</option>
+<option value="videos">Videos</option>
+</select></label>
+<div class="full"><button class="btn" type="submit">Subscribe</button></div>
+</form>
+</div>
+</section>

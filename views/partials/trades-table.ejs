@@ -1,0 +1,24 @@
+<% if (!trades.length) { %>
+<p class="empty">No trades yet.</p>
+<% } else { %>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr>
+<th scope="col" style="width:14%">Trade</th>
+<th scope="col" style="width:28%">Commodity</th>
+<th scope="col" class="r" style="width:14%">Quantity</th>
+<th scope="col" class="r" style="width:16%">Value</th>
+<th scope="col" style="width:28%">Status</th>
+</tr></thead>
+<tbody>
+<% trades.forEach(t => { %>
+<tr>
+<th scope="row"><a href="/trades/<%= t.id %>">KS-<%= String(t.id).padStart(4, '0') %></a></th>
+<td><%= t.commodity %><%= t.grade ? ' · ' + t.grade : '' %></td>
+<td class="r"><%= h.qty(t.quantity, t.unit) %></td>
+<td class="r"><%= h.money(t.value, t.currency) %></td>
+<td><span class="chip <%= t.status === 'completed' ? 'green' : t.status === 'cancelled' ? 'red' : 'amber' %>"><%= h.STATUS_LABELS[t.status] %></span></td>
+</tr>
+<% }) %>
+</tbody>
+</table></div>
+<% } %>

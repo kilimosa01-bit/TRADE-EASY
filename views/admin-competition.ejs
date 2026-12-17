@@ -1,0 +1,39 @@
+<%- include('partials/app-start') %>
+<div class="row between">
+<div class="stack" style="gap:4px">
+<p class="small-text"><a href="/admin/insights">← Insights</a></p>
+<h1><%= comp.title %></h1>
+<p class="muted small-text"><span class="chip <%= comp.status === 'open' ? 'green' : '' %>"><%= h.cap(comp.status) %></span> · Prize <%= comp.prize_amount ? h.money(comp.prize_amount, comp.prize_currency) : '—' %> · <%= h.date(comp.opens_on) %> – <%= h.date(comp.closes_on) %></p>
+</div>
+<div class="row">
+<% if (comp.status !== 'draft') { %><a class="btn ghost" href="/insights/competitions/<%= comp.slug %>" target="_blank" rel="noopener">Public page ↗</a><% } %>
+<a class="btn" href="/admin/competitions/<%= comp.id %>/edit">Edit competition</a>
+</div>
+</div>
+<div class="alert info small-text">How judging works: read each entry, mark the best as <strong>Shortlisted</strong>, then mark the winner(s) as <strong>Winner</strong>. Set the competition's status to <strong>Closed</strong> to announce the winners publicly. You can turn a winning entry into a published article from its page.</div>
+<section class="panel">
+<h2>Entries (<%= entries.length %>)</h2>
+<% if (!entries.length) { %><p class="empty">No entries yet.</p><% } else { %>
+<div class="tbl-wrap"><table class="tbl" style="min-width:820px">
+<thead><tr>
+<th scope="col" style="width:30%">Entry</th>
+<th scope="col" style="width:22%">Writer</th>
+<th scope="col" style="width:16%">Category</th>
+<th scope="col" class="r" style="width:10%">Words</th>
+<th scope="col" style="width:22%">Status</th>
+</tr></thead>
+<tbody>
+<% entries.forEach(e => { %>
+<tr>
+<th scope="row"><a href="/admin/entries/<%= e.id %>"><%= e.title %></a><br><span class="muted small-text"><%= h.date(e.created_at) %></span></th>
+<td><%= e.name %><br><span class="muted small-text"><%= e.email %></span></td>
+<td><%= e.category === 'university' ? 'University' : 'Public' %><%= e.university ? ' · ' + e.university : '' %></td>
+<td class="r"><%= e.words || 0 %></td>
+<td><span class="chip <%= e.status === 'winner' ? 'green' : e.status === 'shortlisted' ? 'amber' : e.status === 'rejected' ? 'red' : '' %>"><%= h.cap(e.status) %></span><%= e.post_id ? ' · article' : '' %></td>
+</tr>
+<% }) %>
+</tbody>
+</table></div>
+<% } %>
+</section>
+<%- include('partials/app-end') %>

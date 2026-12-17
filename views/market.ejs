@@ -1,0 +1,38 @@
+<%- include('partials/app-start') %>
+<div class="row between">
+<div class="stack" style="gap:4px"><h1>Market</h1><p class="muted small-text">Open listings from verified suppliers</p></div>
+<form method="get" action="/market" class="row" role="search">
+<label class="row" style="gap:8px"><span class="muted">Search</span><input type="search" name="q" value="<%= q %>" placeholder="Maize, cashew, Mbeya…"></label>
+<label class="row" style="gap:8px"><span class="muted">Market</span><select name="scope"><option value="">All markets</option><% Object.entries(h.SCOPES).forEach(([k, v]) => { %><option value="<%= k %>"<%= scope === k ? ' selected' : '' %>><%= v %></option><% }) %></select></label>
+<button class="btn ghost" type="submit">Search</button>
+</form>
+</div>
+<section class="panel">
+<% if (!listings.length) { %><p class="empty">No open listings<%= q || scope ? ' match your search' : ' yet' %>.</p><% } else { %>
+<div class="tbl-wrap"><table class="tbl" style="min-width:800px">
+<thead><tr>
+<th scope="col" style="width:20%">Commodity</th>
+<th scope="col" style="width:12%">Origin</th>
+<th scope="col" class="r" style="width:12%">Quantity</th>
+<th scope="col" class="r" style="width:15%">Asking price</th>
+<th scope="col" style="width:13%">Sells to</th>
+<th scope="col" style="width:16%">Supplier</th>
+<th scope="col" class="r" style="width:12%"><br></th>
+</tr></thead>
+<tbody>
+<% listings.forEach(l => { %>
+<tr>
+<th scope="row"><%= l.commodity %><%= l.grade ? ' · ' + l.grade : '' %></th>
+<td><%= l.location || l.supplier_region || '—' %></td>
+<td class="r"><%= h.qty(l.quantity, l.unit) %></td>
+<td class="r"><%= h.money(l.price_per_unit, l.currency) %>/<%= l.unit %></td>
+<td><%= h.SCOPES[l.market_scope] %></td>
+<td><a href="/members/<%= l.supplier_id %>"><%= l.supplier_company || l.supplier_name %></a> <span class="star small-text"><%= h.stars(l.rating) %></span></td>
+<td class="r"><a class="btn small" href="/listings/<%= l.id %>"><%= user.role === 'buyer' ? 'Make offer' : 'View' %></a></td>
+</tr>
+<% }) %>
+</tbody>
+</table></div>
+<% } %>
+</section>
+<%- include('partials/app-end') %>

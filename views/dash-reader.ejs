@@ -1,0 +1,52 @@
+<%- include('partials/app-start') %>
+<div class="stack" style="gap:4px">
+<h1>Welcome, <%= user.name %></h1>
+<p class="muted small-text">KilimoSA Insights reader</p>
+</div>
+
+<div class="grid small">
+<div class="tile">
+<p class="muted small-text">Your plan</p>
+<p class="v" style="font-size:24px"><%= user.isPremium ? 'Premium' : 'Free reader' %></p>
+<p class="small-text"><%= user.isPremium ? 'Until ' + h.date(user.premium_until) : 'Members articles and videos' %></p>
+</div>
+<div class="tile">
+<p class="muted small-text"><%= user.isPremium ? 'Renew or extend' : 'Upgrade' %></p>
+<p class="small-text" style="margin-top:6px">Read every analysis and winning entry in full.</p>
+<a class="btn small" href="/insights/premium" style="margin-top:10px">See Premium</a>
+</div>
+</div>
+
+<% if (requests.length) { %>
+<section class="panel">
+<h2>Your payments</h2>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr>
+<th scope="col" style="width:22%">Date</th>
+<th scope="col" style="width:18%">Plan</th>
+<th scope="col" class="r" style="width:20%">Amount</th>
+<th scope="col" style="width:20%">Reference</th>
+<th scope="col" style="width:20%">Status</th>
+</tr></thead>
+<tbody>
+<% requests.forEach(r => { %>
+<tr>
+<th scope="row"><%= h.date(r.created_at) %></th>
+<td><%= h.cap(r.plan) %></td>
+<td class="r"><%= h.money(r.amount, r.currency) %></td>
+<td><%= r.reference %></td>
+<td><span class="chip <%= r.status === 'activated' ? 'green' : r.status === 'declined' ? 'red' : 'amber' %>"><%= r.status === 'activated' ? 'Confirmed' : r.status === 'declined' ? 'Not confirmed' : 'Waiting' %></span></td>
+</tr>
+<% }) %>
+</tbody>
+</table></div>
+<% if (requests.some(r => r.status === 'declined')) { %><p class="muted small-text">If a payment was not confirmed, contact <%= contact.email %> with your payment message.</p><% } %>
+</section>
+<% } %>
+
+<section class="panel">
+<div class="row between"><h2>Latest from Insights</h2><a href="/insights/articles">All articles →</a></div>
+<div class="post-grid"><% posts.forEach(p => { %><%- include('partials/post-card', { p }) %><% }) %></div>
+<% if (!posts.length) { %><p class="empty">No articles yet.</p><% } %>
+</section>
+<%- include('partials/app-end') %>

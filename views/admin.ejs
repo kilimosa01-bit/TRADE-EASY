@@ -1,0 +1,83 @@
+<%- include('partials/app-start') %>
+<h1>KilimoSA admin</h1>
+<div class="grid small">
+<div class="tile"><p class="muted small-text">Members</p><p class="v"><%= totals.members %></p></div>
+<div class="tile"><p class="muted small-text">Open listings</p><p class="v"><%= totals.listings %></p></div>
+<div class="tile"><p class="muted small-text">Active trades</p><p class="v"><%= totals.active %></p></div>
+<div class="tile"><p class="muted small-text">Payments held (recorded)</p><p class="v"><%= h.moneyList(totals.held) %></p></div>
+</div>
+
+<section class="panel">
+<h2>Waiting for verification (<%= pending.length %>)</h2>
+<% if (!pending.length) { %><p class="empty">Nobody is waiting.</p><% } %>
+<% pending.forEach(u => { %>
+<div class="card row between" style="padding:16px">
+<div class="stack" style="gap:2px">
+<p style="font-weight:600"><%= u.company || u.name %> · <%= h.cap(u.role) %></p>
+<p class="small-text muted"><%= u.name %> · <%= u.email %><%= u.phone ? ' · ' + u.phone : '' %><%= u.region ? ' · ' + u.region : '' %><%= u.country ? ', ' + u.country : '' %> · joined <%= h.date(u.created_at) %></p>
+</div>
+<div class="row">
+<form method="post" action="/admin/users/<%= u.id %>/status"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="status" value="suspended"><button class="btn danger small" type="submit">Reject</button></form>
+<form method="post" action="/admin/users/<%= u.id %>/status"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="status" value="verified"><button class="btn small" type="submit">Verify</button></form>
+</div>
+</div>
+<% }) %>
+</section>
+
+<section class="panel">
+<h2>Trades</h2>
+<% if (!trades.length) { %><p class="empty">No trades yet.</p><% } else { %>
+<div class="tbl-wrap"><table class="tbl" style="min-width:820px">
+<thead><tr>
+<th scope="col" style="width:12%">Trade</th>
+<th scope="col" style="width:22%">Commodity</th>
+<th scope="col" style="width:18%">Supplier</th>
+<th scope="col" style="width:18%">Buyer</th>
+<th scope="col" class="r" style="width:12%">Value</th>
+<th scope="col" style="width:18%">Status</th>
+</tr></thead>
+<tbody>
+<% trades.forEach(t => { %>
+<tr>
+<th scope="row"><a href="/trades/<%= t.id %>">KS-<%= String(t.id).padStart(4, '0') %></a></th>
+<td><%= t.commodity %></td>
+<td><%= t.supplier_company || t.supplier_name %></td>
+<td><%= t.buyer_company || t.buyer_name %></td>
+<td class="r"><%= h.money(t.value, t.currency) %></td>
+<td><span class="chip <%= t.status === 'completed' ? 'green' : t.status === 'cancelled' ? 'red' : 'amber' %>"><%= h.STATUS_LABELS[t.status] %></span></td>
+</tr>
+<% }) %>
+</tbody>
+</table></div>
+<% } %>
+</section>
+
+<section class="panel">
+<h2>All members</h2>
+<div class="tbl-wrap"><table class="tbl" style="min-width:760px">
+<thead><tr>
+<th scope="col" style="width:28%">Member</th>
+<th scope="col" style="width:14%">Type</th>
+<th scope="col" style="width:28%">Contact</th>
+<th scope="col" style="width:12%">Status</th>
+<th scope="col" class="r" style="width:18%"><br></th>
+</tr></thead>
+<tbody>
+<% members.forEach(u => { %>
+<tr>
+<th scope="row"><a href="/members/<%= u.id %>"><%= u.company || u.name %></a></th>
+<td><%= h.cap(u.role) %></td>
+<td><%= u.email %></td>
+<td><span class="chip <%= u.status === 'verified' ? 'green' : u.status === 'suspended' ? 'red' : 'amber' %>"><%= h.cap(u.status) %></span></td>
+<td class="r">
+<form method="post" action="/admin/users/<%= u.id %>/status"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<% if (u.status === 'suspended') { %><input type="hidden" name="status" value="verified"><button class="linkbtn" type="submit">Reinstate</button>
+<% } else { %><input type="hidden" name="status" value="suspended"><button class="linkbtn" type="submit">Suspend</button><% } %>
+</form>
+</td>
+</tr>
+<% }) %>
+</tbody>
+</table></div>
+</section>
+<%- include('partials/app-end') %>

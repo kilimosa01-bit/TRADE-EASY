@@ -1,0 +1,27 @@
+<%- include('partials/app-start') %>
+<p class="small-text"><a href="/admin/insights">← Insights</a><%= comp.id ? '' : '' %><% if (comp.id) { %> · <a href="/admin/competitions/<%= comp.id %>">Entries</a><% } %></p>
+<h1><%= comp.id ? 'Edit competition' : 'New competition' %></h1>
+<form class="panel" method="post" action="/admin/competitions<%= comp.id ? '/' + comp.id : '' %>">
+<% if (error) { %><div class="alert error" role="alert"><%= error %></div><% } %>
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<% const d = (x) => x ? (x instanceof Date ? x.toISOString().slice(0, 10) : String(x).slice(0, 10)) : ''; %>
+<div class="form">
+<label class="full">Title<input name="title" value="<%= comp.title || '' %>" required></label>
+<label class="full">Theme or question for writers<input name="theme" value="<%= comp.theme || '' %>" placeholder="e.g. How can young people profit from Tanzania's food trade?"></label>
+<label>Cash prize<input name="prize_amount" inputmode="decimal" value="<%= comp.prize_amount ? Number(comp.prize_amount) : '' %>"></label>
+<label>Currency<select name="prize_currency"><% h.CURRENCIES.forEach(c => { %><option<%= comp.prize_currency === c ? ' selected' : '' %>><%= c %></option><% }) %></select></label>
+<label>Who can enter<select name="audience"><% Object.entries(h.AUDIENCES).forEach(([k, v]) => { %><option value="<%= k %>"<%= comp.audience === k ? ' selected' : '' %>><%= v %></option><% }) %></select></label>
+<label>Status<select name="status">
+<option value="draft"<%= comp.status === 'draft' ? ' selected' : '' %>>Draft (hidden)</option>
+<option value="open"<%= comp.status === 'open' ? ' selected' : '' %>>Open (taking entries between the dates)</option>
+<option value="judging"<%= comp.status === 'judging' ? ' selected' : '' %>>Judging (entries closed)</option>
+<option value="closed"<%= comp.status === 'closed' ? ' selected' : '' %>>Closed (show winners)</option>
+</select></label>
+<label>Opens on<input type="date" name="opens_on" value="<%= d(comp.opens_on) %>"></label>
+<label>Closes on<input type="date" name="closes_on" value="<%= d(comp.closes_on) %>"></label>
+<label class="full">Description for entrants<textarea name="description" rows="8" placeholder="What should people write about? What are you looking for? How long should entries be?"><%= comp.description || '' %></textarea></label>
+<label class="full">Rules<textarea name="rules" rows="9"><%= comp.rules || '' %></textarea></label>
+</div>
+<div class="row"><button class="btn" type="submit">Save competition</button></div>
+</form>
+<%- include('partials/app-end') %>

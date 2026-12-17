@@ -1,0 +1,15 @@
+<div class="insights-head">
+<div class="wrap">
+<p class="eyebrow">KilimoSA Insights</p>
+<h1 class="insights-title">Learn agricultural trade</h1>
+<nav class="subnav" aria-label="Insights">
+<a href="/insights" class="<%= path === '/insights' ? 'active' : '' %>">Overview</a>
+<a href="/insights/articles" class="<%= path.startsWith('/insights/articles') ? 'active' : '' %>">Articles</a>
+<a href="/insights/videos" class="<%= path.startsWith('/insights/videos') ? 'active' : '' %>">Videos</a>
+<a href="/insights/competitions" class="<%= path.startsWith('/insights/competitions') ? 'active' : '' %>">Writing competitions</a>
+<a href="/insights#calendar">Crop calendar</a>
+<a href="/insights/premium" class="<%= path === '/insights/premium' ? 'active' : '' %>">Premium</a>
+</nav>
+</div>
+</div>
+<% if (flash) { %><div class="wrap" style="padding-top:20px"><%- include('flash') %></div><% } %>

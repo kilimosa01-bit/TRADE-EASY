@@ -1,0 +1,97 @@
+<%- include('partials/head') %>
+<%- include('partials/site-header') %>
+<%
+const roles = [
+  { id: 'supplier', title: 'Suppliers', line: 'Sell to verified buyers, locally or abroad.' },
+  { id: 'buyer', title: 'Buyers', line: 'Source inspected produce from rated suppliers.' },
+  { id: 'financier', title: 'Financiers', line: 'Fund contracted trades you can follow.' },
+];
+const steps = ['Verify', 'Match', 'Finance', 'Inspect', 'Settle', 'Rate'];
+%>
+<main>
+<section class="hero">
+<div class="wrap">
+<div class="stack" style="flex:1 1 480px;gap:22px">
+<p class="eyebrow">Agricultural trade · Tanzania &amp; beyond</p>
+<h1>Win markets and reduce risk in agricultural trade</h1>
+<p class="lead">Verified partners. Inspected quality. Payment held until delivery.</p>
+<div class="row"><a class="btn" href="/register">Join KilimoSA</a><a class="text-link" href="#how">How it works →</a></div>
+</div>
+<% if (posts.length) { %>
+<aside class="headline-list hero-list" aria-label="From KilimoSA Insights">
+<h2 class="rule-head">From Insights</h2>
+<% posts.slice(0, 3).forEach(p => { %>
+<article>
+<p class="kicker"><% if (p.access === 'premium') { %><span class="badge-premium">Premium</span> <% } %><%= p.category || 'Insights' %></p>
+<h3><a href="/insights/articles/<%= p.slug %>"><%= p.title %></a></h3>
+</article>
+<% }) %>
+<a class="more-link" href="/insights">Read Insights →</a>
+</aside>
+<% } %>
+</div>
+</section>
+
+<section class="section" id="platform">
+<div class="wrap">
+<div class="ways">
+<% roles.forEach(r => { %>
+<a class="way" href="/register?role=<%= r.id %>">
+<h2><%= r.title %></h2>
+<p><%= r.line %></p>
+<span class="text-link">Join as a <%= r.id %> →</span>
+</a>
+<% }) %>
+</div>
+</div>
+</section>
+
+<section class="statement">
+<div class="wrap">
+<p>Every member verified. Every lot inspected. Every payment held until delivery.</p>
+<p class="statement-sub">And after every trade, each side rates the other, so everyone can see who delivers.</p>
+</div>
+</section>
+
+<section class="section" id="how">
+<div class="wrap stack" style="gap:28px">
+<h2 class="rule-head">How it works</h2>
+<ol class="steps-line">
+<% steps.forEach((s, i) => { %><li><span>0<%= i + 1 %></span><%= s %></li><% }) %>
+</ol>
+</div>
+</section>
+
+<% if (openComp) { %>
+<section class="wrap" style="padding-bottom:72px">
+<div class="comp-banner">
+<div class="stack" style="gap:6px;flex:1 1 420px">
+<p class="eyebrow" style="color:var(--lime)">Writing competition · now open</p>
+<h3 style="font-size:26px"><%= openComp.title %></h3>
+<% if (openComp.prize_amount) { %><p class="small-text">Cash prize <strong><%= h.money(openComp.prize_amount, openComp.prize_currency) %></strong><%= openComp.closes_on ? ' · Closes ' + h.date(openComp.closes_on) : '' %></p><% } %>
+</div>
+<a class="btn ghost" href="/insights/competitions/<%= openComp.slug %>">Enter</a>
+</div>
+</section>
+<% } %>
+
+<% /* Figures appear once they are big enough to impress (change the numbers here). */ %>
+<% if (stats.members >= 25) { %>
+<section class="figures">
+<div class="wrap">
+<div><p class="stat-big">2019</p><p>Trading since</p></div>
+<div><p class="stat-big"><%= stats.members %></p><p>Verified members</p></div>
+<% if (stats.trades >= 10) { %><div><p class="stat-big"><%= stats.trades %></p><p>Trades completed</p></div><% } %>
+</div>
+</section>
+<% } %>
+
+<section class="section" id="about">
+<div class="wrap narrow stack" style="gap:20px">
+<h2 class="rule-head">About KilimoSA</h2>
+<p class="about-line">We lower the cost and risk of agricultural trade, and connect Africa's growers, traders and investors through relationships built on trust.</p>
+<p class="muted small-text">Dar es Salaam · <a href="mailto:<%= contact.email %>"><%= contact.email %></a> · WhatsApp <a href="https://wa.me/<%= contact.whatsapp.replace(/[^0-9]/g, '') %>"><%= contact.whatsapp %></a></p>
+</div>
+</section>
+</main>
+<%- include('partials/site-footer') %>

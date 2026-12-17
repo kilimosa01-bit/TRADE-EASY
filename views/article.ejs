@@ -1,0 +1,44 @@
+<%- include('partials/head') %>
+<%- include('partials/site-header') %>
+<main>
+<article class="article">
+<div class="wrap narrow">
+<p class="kicker"><a href="/insights/articles">Insights</a><%= post.category ? ' | ' + post.category : '' %></p>
+<% if (post.status !== 'published') { %><p class="alert info">Draft preview: only admins can see this page.</p><% } %>
+<% if (post.access === 'premium') { %><p class="badge-premium">Premium</p><% } else if (post.access === 'members') { %><p class="badge-members">Members</p><% } %>
+<h1><%= post.title %></h1>
+<% if (post.summary) { %><p class="standfirst big"><%= post.summary %></p><% } %>
+<% if (post.author_name) { %>
+<p class="byline"><%= h.date(post.published_at || post.created_at) %> · <%= content.readingMinutes(post.body) %> min read · By <strong><%= post.author_name %></strong><% if (entry) { %>, winner of <a href="/insights/competitions/<%= entry.competition_slug %>"><%= entry.competition_title %></a><%= entry.university ? ' (' + entry.university + ')' : '' %><% } %></p>
+<% } %>
+</div>
+<% if (post.cover_url) { %><div class="wrap narrow"><img class="article-cover" src="<%= post.cover_url %>" alt=""></div><% } %>
+<div class="wrap narrow prose dropcap<%= access !== 'open' ? ' faded' : '' %>"><%- html %></div>
+<% if (access === 'signin') { %>
+<div class="wrap narrow"><div class="paywall">
+<p class="eyebrow">Free for members</p>
+<h2>Create a free account to keep reading</h2>
+<p>This article is free for KilimoSA members. It takes one minute to join.</p>
+<div class="row"><a class="btn" href="/register?role=reader&next=<%= encodeURIComponent('/insights/articles/' + post.slug) %>">Create a free account</a><a class="btn ghost" href="/login?next=<%= encodeURIComponent('/insights/articles/' + post.slug) %>">Sign in</a></div>
+</div></div>
+<% } else if (access === 'premium') { %>
+<div class="wrap narrow"><div class="paywall premium">
+<p class="eyebrow">KilimoSA Premium</p>
+<h2>Subscribe to read the full article</h2>
+<p>Premium gives you every KilimoSA analysis and every winning competition entry in full.</p>
+<% if (premium.monthly || premium.yearly) { %><p class="small-text"><%= premium.monthly ? h.money(premium.monthly, premium.currency) + ' a month' : '' %><%= premium.monthly && premium.yearly ? ' · ' : '' %><%= premium.yearly ? h.money(premium.yearly, premium.currency) + ' a year' : '' %></p><% } %>
+<div class="row"><a class="btn" href="/insights/premium">See Premium plans</a><% if (!user) { %><a class="btn ghost" href="/login?next=<%= encodeURIComponent('/insights/articles/' + post.slug) %>">I already subscribe: sign in</a><% } %></div>
+</div></div>
+<% } %>
+</article>
+<% if (more.length) { %>
+<section class="section tint" style="padding-top:48px;padding-bottom:48px">
+<div class="wrap narrow stack">
+<h2 style="font-size:24px">More from Insights</h2>
+<% more.forEach(m => { %><p><a href="/insights/articles/<%= m.slug %>" style="font-weight:600"><%= m.title %></a> <span class="muted small-text">· <%= h.date(m.published_at) %></span></p><% }) %>
+</div>
+</section>
+<% } %>
+<%- include('partials/subscribe') %>
+</main>
+<%- include('partials/site-footer') %>

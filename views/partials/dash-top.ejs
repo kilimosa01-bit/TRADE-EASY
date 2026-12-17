@@ -1,0 +1,12 @@
+<div class="row between">
+<div class="stack" style="gap:4px">
+<h1>Welcome, <%= user.company || user.name %></h1>
+<p class="muted small-text"><%= user.status === 'verified' ? 'Verified ' + user.role : 'Verification pending' %><%= user.region ? ' · ' + user.region : '' %><%= user.country ? ', ' + user.country : '' %></p>
+</div>
+<%- typeof action !== 'undefined' ? action : '' %>
+</div>
+<% if (pendingRatings.length) { %>
+<div class="alert success">Please rate your trading partners on:
+<% pendingRatings.forEach((t, i) => { %><%= i ? ', ' : ' ' %><a href="/trades/<%= t.id %>#rate">KS-<%= String(t.id).padStart(4, '0') %> (<%= t.commodity %>)</a><% }) %>
+</div>
+<% } %>

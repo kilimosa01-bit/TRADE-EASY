@@ -1,0 +1,40 @@
+<%- include('partials/app-start') %>
+<p class="small-text"><a href="/admin/competitions/<%= entry.comp_id %>">← <%= entry.comp_title %></a></p>
+<div class="row" style="align-items:flex-start;gap:24px">
+<article class="panel" style="flex:999 1 520px;min-width:0">
+<p class="post-meta"><span class="chip <%= entry.status === 'winner' ? 'green' : entry.status === 'shortlisted' ? 'amber' : entry.status === 'rejected' ? 'red' : '' %>"><%= h.cap(entry.status) %></span></p>
+<h1 style="font-size:28px"><%= entry.title %></h1>
+<div class="prose"><%- html %></div>
+</article>
+<aside class="stack" style="flex:1 1 300px">
+<section class="panel">
+<h2>Writer</h2>
+<p><strong><%= entry.name %></strong><br><a href="mailto:<%= entry.email %>"><%= entry.email %></a><%= entry.phone ? ' · ' + entry.phone : '' %></p>
+<p class="small-text"><%= entry.category === 'university' ? 'University category' : 'Public category' %><%= entry.university ? ' · ' + entry.university : '' %><br>Submitted <%= h.date(entry.created_at) %></p>
+</section>
+<form class="panel" method="post" action="/admin/entries/<%= entry.id %>/status">
+<h2>Judging</h2>
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<label>Status<select name="status">
+<% ['submitted','shortlisted','winner','rejected'].forEach(s => { %><option value="<%= s %>"<%= entry.status === s ? ' selected' : '' %>><%= h.cap(s) %></option><% }) %>
+</select></label>
+<% if (entry.status === 'winner') { %>
+<label>Prize payment record<input name="prize_paid_note" value="<%= entry.prize_paid_note || '' %>" placeholder="e.g. Paid <%= entry.prize_amount ? h.money(entry.prize_amount, entry.prize_currency) : '' %> by M-Pesa, ref …"></label>
+<% } %>
+<button class="btn" type="submit">Save</button>
+</form>
+<% if (entry.status === 'winner' || entry.status === 'shortlisted') { %>
+<section class="panel">
+<h2>Publish</h2>
+<% if (entry.post_id) { %>
+<p class="small-text">An article has been made from this entry.</p>
+<a class="btn ghost" href="/admin/posts/<%= entry.post_id %>/edit">Open the article</a>
+<% } else { %>
+<p class="small-text">Create a draft article from this entry, credited to the writer. You can edit it before publishing.</p>
+<form method="post" action="/admin/entries/<%= entry.id %>/to-article"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="btn" type="submit">Turn into article</button></form>
+<% } %>
+</section>
+<% } %>
+</aside>
+</div>
+<%- include('partials/app-end') %>

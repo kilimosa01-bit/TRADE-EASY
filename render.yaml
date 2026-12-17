@@ -1,0 +1,37 @@
+# Render Blueprint: creates the KilimoSA web app and its database in one go.
+# Free plans are fine for testing. Before real members join, upgrade both:
+# the free database is deleted 30 days after it is created.
+services:
+  - type: web
+    name: kilimosa
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: kilimosa-db
+          property: connectionString
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      # Preview mode: adds sample members and trades and shows demo sign-ins.
+      # Set to "false" (and suspend the demo accounts) before real members join.
+      - key: SEED_DEMO
+        value: "true"
+      - key: CONTACT_EMAIL
+        value: ops@kilimosa.com
+      - key: CONTACT_WHATSAPP
+        value: "+255 765 416 345"
+
+databases:
+  - name: kilimosa-db
+    plan: free
+    databaseName: kilimosa

@@ -1,0 +1,32 @@
+<%- include('head') %>
+<div class="app">
+<nav class="side" aria-label="Account">
+<a class="logo" href="/"><img src="/logo.png" alt="KilimoSA, Trade Easy"></a>
+<p class="role"><%= user.role === 'admin' ? 'KilimoSA admin' : user.role === 'reader' ? (user.isPremium ? 'Premium reader' : 'Reader account') : h.cap(user.role) + ' account' %></p>
+<% if (user.role === 'admin') { %>
+<a href="/admin" class="<%= path === '/admin' ? 'active' : '' %>">Overview</a>
+<a href="/market" class="<%= path === '/market' ? 'active' : '' %>">Market</a>
+<a href="/admin/insights" class="<%= /^\/admin\/(insights|posts|videos|competitions|entries)/.test(path) ? 'active' : '' %>">Insights</a>
+<a href="/admin/premium" class="<%= path.startsWith('/admin/premium') ? 'active' : '' %>">Premium</a>
+<a href="/admin/subscribers" class="<%= path === '/admin/subscribers' ? 'active' : '' %>">Mailing list</a>
+<% } else if (user.role === 'reader') { %>
+<a href="/dashboard" class="<%= path === '/dashboard' ? 'active' : '' %>">Overview</a>
+<a href="/insights">Insights</a>
+<a href="/insights/premium">Premium</a>
+<% } else { %>
+<a href="/dashboard" class="<%= path === '/dashboard' ? 'active' : '' %>">Overview</a>
+<a href="/market" class="<%= path === '/market' ? 'active' : '' %>">Market</a>
+<% if (user.role === 'supplier') { %><a href="/listings/new" class="<%= path === '/listings/new' ? 'active' : '' %>">New listing</a><% } %>
+<a href="/members/<%= user.id %>" class="<%= path === '/members/' + user.id ? 'active' : '' %>">My ratings</a>
+<a href="/insights">Insights</a>
+<% } %>
+<form method="post" action="/logout" style="margin-top:16px">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<button type="submit">Sign out</button>
+</form>
+</nav>
+<main class="main">
+<%- include('flash') %>
+<% if (user.status === 'pending' && user.role !== 'admin') { %>
+<div class="alert info">Your account is waiting for verification. KilimoSA will check your details and contact you at <%= user.email %>. You can look around, but trading opens once you are verified.</div>
+<% } %>

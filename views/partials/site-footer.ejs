@@ -1,0 +1,13 @@
+<footer class="site-foot">
+<div class="wrap">
+<span>© <%= new Date().getFullYear() %> KilimoSA · <%= contact.address %></span>
+<span class="row" style="gap:20px">
+<a href="mailto:<%= contact.email %>"><%= contact.email %></a>
+<a href="https://www.facebook.com/KilimoSa-2155069811182162/">Facebook</a>
+<a href="https://www.instagram.com/kilimo_sa/">Instagram</a>
+<a href="https://wa.me/<%= contact.whatsapp.replace(/[^0-9]/g, '') %>">WhatsApp</a>
+</span>
+</div>
+</footer>
+</body>
+</html>

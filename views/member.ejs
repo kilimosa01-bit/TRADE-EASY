@@ -1,0 +1,21 @@
+<%- include('partials/app-start') %>
+<div class="stack" style="gap:4px">
+<h1><%= member.company || member.name %></h1>
+<p class="muted small-text"><%= h.cap(member.role) %> · <%= member.status === 'verified' ? 'Verified by KilimoSA' : 'Not yet verified' %><%= member.region ? ' · ' + member.region : '' %><%= member.country ? ', ' + member.country : '' %> · Member since <%= h.date(member.created_at) %></p>
+</div>
+<div class="grid small">
+<div class="tile"><p class="muted small-text">Trust score</p><p class="v star"><%= rating.count ? '★ ' + rating.avg.toFixed(1) + ' / 5' : '—' %></p></div>
+<div class="tile"><p class="muted small-text">Ratings received</p><p class="v"><%= rating.count %></p></div>
+<div class="tile"><p class="muted small-text">Completed trades</p><p class="v"><%= completed %></p></div>
+</div>
+<section class="panel">
+<h2>Reviews</h2>
+<% if (!reviews.length) { %><p class="empty">No ratings yet.</p><% } %>
+<% reviews.forEach(r => { %>
+<div class="review">
+<p><span class="star"><%= '★'.repeat(r.score) %></span><span style="color:#B9C6BF"><%= '★'.repeat(5 - r.score) %></span> <span class="muted small-text">from a <%= r.rater_role %> · <%= r.commodity %> · <%= h.date(r.created_at) %></span></p>
+<% if (r.comment) { %><p class="small-text"><%= r.comment %></p><% } %>
+</div>
+<% }) %>
+</section>
+<%- include('partials/app-end') %>

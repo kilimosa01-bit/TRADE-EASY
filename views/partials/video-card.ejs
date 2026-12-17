@@ -1,0 +1,24 @@
+<% const access = videoAccess(v, user); %>
+<article class="video-card">
+<% if (access === 'open') { %>
+<div class="video-frame"><iframe src="<%= content.embedUrl(v) %>" title="<%= v.title %>" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+<% } else { %>
+<div class="video-frame locked">
+<% if (content.thumbUrl(v)) { %><img src="<%= content.thumbUrl(v) %>" alt="" loading="lazy"><% } %>
+<div class="lock-msg">
+<% if (access === 'signin') { %>
+<p><strong>Members only</strong></p><p>Sign in or create a free account to watch.</p>
+<a class="btn small" href="/login?next=/insights/videos">Sign in</a>
+<% } else { %>
+<p><strong>Premium</strong></p><p>For KilimoSA Premium subscribers.</p>
+<a class="btn small" href="/insights/premium">See Premium</a>
+<% } %>
+</div>
+</div>
+<% } %>
+<div class="post-body">
+<p class="post-meta"><%= v.category || 'Video' %><%= v.access !== 'free' ? ' · ' + (v.access === 'members' ? 'Members' : 'Premium') : '' %></p>
+<h3><%= v.title %></h3>
+<% if (v.description) { %><p class="muted small-text"><%= v.description %></p><% } %>
+</div>
+</article>

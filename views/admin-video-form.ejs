@@ -1,0 +1,31 @@
+<%- include('partials/app-start') %>
+<p class="small-text"><a href="/admin/insights">← Insights</a></p>
+<h1><%= video.id ? 'Edit video' : 'Add video' %></h1>
+<form class="panel" method="post" action="/admin/videos<%= video.id ? '/' + video.id : '' %>">
+<% if (error) { %><div class="alert error" role="alert"><%= error %></div><% } %>
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<p class="muted small-text">Upload your video to YouTube or Vimeo first (it can be "Unlisted"), then paste its link here. Only use videos you made or have permission to share.</p>
+<div class="form">
+<label class="full">YouTube or Vimeo link<input name="url" value="<%= video.url || '' %>" placeholder="https://www.youtube.com/watch?v=…" required></label>
+<label class="full">Title<input name="title" value="<%= video.title || '' %>" required></label>
+<label>Topic<input name="category" value="<%= video.category || '' %>" placeholder="e.g. Trade basics"></label>
+<label>Who can watch<select name="access"><% Object.entries(h.VIDEO_ACCESS).forEach(([k, v]) => { %><option value="<%= k %>"<%= video.access === k ? ' selected' : '' %>><%= v %></option><% }) %></select></label>
+<label class="full">Description<textarea name="description" rows="3"><%= video.description || '' %></textarea></label>
+</div>
+<p class="muted small-text">Note: "Members only" and "Premium" hide the video on KilimoSA, but anyone with the direct YouTube link can still watch it. For Premium videos, choose "Unlisted" on YouTube, or use Vimeo with "Hide from Vimeo" and only allow embedding on your domain.</p>
+<div class="row">
+<button class="btn ghost" type="submit" name="action" value="save">Save</button>
+<% if (video.status === 'published') { %>
+<button class="btn danger" type="submit" name="action" value="unpublish">Hide from Insights</button>
+<% } else { %>
+<button class="btn" type="submit" name="action" value="publish">Publish</button>
+<% } %>
+</div>
+</form>
+<% if (video.id) { %>
+<form method="post" action="/admin/videos/<%= video.id %>/delete" class="row">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<button class="linkbtn" type="submit" style="color:var(--red)">Delete this video</button>
+</form>
+<% } %>
+<%- include('partials/app-end') %>

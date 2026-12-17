@@ -1,0 +1,43 @@
+<%- include('partials/app-start') %>
+<%- include('partials/dash-top', { action: '<a class="btn" href="/market">Browse the market</a>' }) %>
+
+<div class="grid small">
+<div class="tile"><p class="muted small-text">Active trades</p><p class="v"><%= trades.filter(t => !['completed','cancelled'].includes(t.status)).length %></p></div>
+<div class="tile"><p class="muted small-text">Offers waiting for reply</p><p class="v"><%= offers.filter(o => o.status === 'pending').length %></p></div>
+<div class="tile"><p class="muted small-text">Your payment held by KilimoSA</p><p class="v"><%= h.moneyList(held) %></p></div>
+<div class="tile"><p class="muted small-text">Your rating</p><p class="v star"><%= rating.count ? '★ ' + rating.avg.toFixed(1) : '—' %></p><p class="muted small-text"><%= rating.count %> rating<%= rating.count === 1 ? '' : 's' %></p></div>
+</div>
+
+<section class="panel">
+<h2>My trades</h2>
+<%- include('partials/trades-table', { trades }) %>
+</section>
+
+<section class="panel">
+<h2>My offers</h2>
+<% if (!offers.length) { %><p class="empty">You have not made any offers yet. <a href="/market">Find produce in the market</a>.</p><% } else { %>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr>
+<th scope="col" style="width:26%">Commodity</th>
+<th scope="col" style="width:22%">Supplier</th>
+<th scope="col" class="r" style="width:12%">Quantity</th>
+<th scope="col" class="r" style="width:16%">Your price</th>
+<th scope="col" style="width:12%">Status</th>
+<th scope="col" class="r" style="width:12%"><br></th>
+</tr></thead>
+<tbody>
+<% offers.forEach(o => { %>
+<tr>
+<th scope="row"><a href="/listings/<%= o.listing_id %>"><%= o.commodity %><%= o.grade ? ' · ' + o.grade : '' %></a></th>
+<td><%= o.supplier_company || o.supplier_name %></td>
+<td class="r"><%= h.qty(o.quantity, o.unit) %></td>
+<td class="r"><%= h.money(o.price_per_unit, o.currency) %>/<%= o.unit %></td>
+<td><span class="chip <%= o.status === 'accepted' ? 'green' : o.status === 'pending' ? 'amber' : '' %>"><%= h.cap(o.status) %></span></td>
+<td class="r"><% if (o.status === 'pending') { %><form method="post" action="/offers/<%= o.id %>/withdraw"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="linkbtn" type="submit">Withdraw</button></form><% } %></td>
+</tr>
+<% }) %>
+</tbody>
+</table></div>
+<% } %>
+</section>
+<%- include('partials/app-end') %>

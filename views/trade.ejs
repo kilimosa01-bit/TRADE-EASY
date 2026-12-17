@@ -1,0 +1,124 @@
+<%- include('partials/app-start') %>
+<%
+const cur = h.TRADE_STEPS.indexOf(trade.status);
+const parties = [
+  { role: 'Supplier', id: trade.supplier_id, name: trade.supplier_company || trade.supplier_name, rating: ratings.supplier },
+  { role: 'Buyer', id: trade.buyer_id, name: trade.buyer_company || trade.buyer_name, rating: ratings.buyer },
+];
+if (trade.financier_id) parties.push({ role: 'Financier', id: trade.financier_id, name: trade.financier_company || trade.financier_name, rating: ratings.financier });
+const hidden = '<input type="hidden" name="_csrf" value="' + csrfToken + '">';
+%>
+<div class="stack" style="gap:4px">
+<h1><%= title %> · <%= trade.commodity %><%= trade.grade ? ' ' + trade.grade : '' %></h1>
+<p class="muted small-text"><%= h.qty(trade.quantity, trade.unit) %> at <%= h.money(trade.price_per_unit, trade.currency) %>/<%= trade.unit %> · <%= trade.delivery_term || 'Delivery to confirm' %><%= trade.destination ? ' · ' + trade.destination : '' %> · Created <%= h.date(trade.created_at) %></p>
+</div>
+
+<div class="grid small">
+<div class="tile"><p class="muted small-text">Trade value</p><p class="v"><%= h.money(trade.value, trade.currency) %></p></div>
+<div class="tile"><p class="muted small-text">Status</p><p class="v" style="font-size:20px"><%= h.STATUS_LABELS[trade.status] %></p></div>
+<div class="tile"><p class="muted small-text">Trade finance</p><p class="v" style="font-size:20px"><%= h.FUNDING_LABELS[trade.funding_status] %></p>
+<% if (trade.funding_status !== 'none') { %><p class="muted small-text"><%= h.money(trade.funding_amount, trade.currency) %> · <%= trade.funding_term_days %> days · <%= h.num(trade.funding_return_pct) %>%</p><% } %></div>
+</div>
+
+<div class="row" style="align-items:stretch;gap:24px">
+<section class="panel" style="flex:1 1 340px">
+<h2>Progress</h2>
+<ol class="timeline">
+<% h.TRADE_STEPS.forEach((s, i) => { const cls = trade.status === 'cancelled' ? 'todo' : i < cur || trade.status === 'completed' ? 'done' : i === cur ? 'now' : 'todo'; %>
+<li class="<%= cls %>"><span class="dot" aria-hidden="true"><%= cls === 'done' ? '✓' : '' %></span><%= h.STATUS_LABELS[s] %><%= cls === 'now' ? ' · current' : '' %></li>
+<% }) %>
+</ol>
+<% if (trade.status === 'cancelled') { %><p class="chip red">This trade was cancelled</p><% } %>
+</section>
+
+<section class="panel" style="flex:1 1 340px">
+<h2>Parties</h2>
+<% parties.forEach(p => { %>
+<div class="row between"><div class="stack" style="gap:2px"><span class="muted small-text"><%= p.role %></span><a href="/members/<%= p.id %>" style="font-weight:600"><%= p.name %></a></div><span class="star"><%= h.stars(p.rating) %></span></div>
+<% }) %>
+</section>
+</div>
+
+<% if (party === 'supplier' && trade.funding_status === 'none' && !['completed','cancelled'].includes(trade.status)) { %>
+<form class="panel" method="post" action="/trades/<%= trade.id %>/request-funding">
+<h2>Request trade finance</h2>
+<p class="muted small-text">Verified financiers will see this deal with your rating and the buyer’s rating.</p>
+<%- hidden %>
+<div class="form">
+<label>Amount (<%= trade.currency %>, up to <%= h.num(trade.value) %>)<input name="amount" inputmode="decimal" required></label>
+<label>Term (days)<input name="term_days" inputmode="numeric" value="90" required></label>
+<label>Return offered (%)<input name="return_pct" inputmode="decimal" required></label>
+</div>
+<div class="row"><button class="btn" type="submit">Publish funding request</button></div>
+</form>
+<% } %>
+
+<% if (user.role === 'financier' && trade.funding_status === 'requested' && !trade.financier_id) { %>
+<form class="panel" method="post" action="/trades/<%= trade.id %>/fund">
+<h2>Fund this deal</h2>
+<p>Commit <strong><%= h.money(trade.funding_amount, trade.currency) %></strong> for <strong><%= trade.funding_term_days %> days</strong> at <strong><%= h.num(trade.funding_return_pct) %>%</strong>. KilimoSA will contact you to arrange the transfer and record it here.</p>
+<p class="muted small-text">Returns are not guaranteed. Check both parties’ ratings above before you commit.</p>
+<%- hidden %>
+<div class="row"><button class="btn" type="submit"<%= user.status !== 'verified' ? ' disabled' : '' %>>Commit to fund</button></div>
+</form>
+<% } %>
+
+<% if (party === 'buyer' && trade.status === 'shipped') { %>
+<form class="panel" method="post" action="/trades/<%= trade.id %>/confirm-delivery">
+<h2>Confirm delivery</h2>
+<p class="muted small-text">Confirm only once the goods have arrived as agreed. KilimoSA then releases payment to the supplier.</p>
+<%- hidden %>
+<label>Note (optional)<textarea name="note"></textarea></label>
+<div class="row"><button class="btn" type="submit">Goods received as agreed</button></div>
+</form>
+<% } %>
+
+<% if (toRate.length) { %>
+<section class="panel" id="rate">
+<h2>Rate your trading partners</h2>
+<p class="muted small-text">Your rating becomes part of their public trust score.</p>
+<% toRate.forEach(p => { %>
+<form method="post" action="/trades/<%= trade.id %>/rate" class="stack" style="border-top:1px solid var(--line2);padding-top:16px">
+<%- hidden %>
+<input type="hidden" name="ratee_id" value="<%= p.id %>">
+<fieldset style="border:0;padding:0;margin:0">
+<legend style="font-weight:600;margin-bottom:6px"><%= h.cap(p.role) %>: <%= p.name %></legend>
+<div class="stars">
+<% [5,4,3,2,1].forEach(n => { %><input type="radio" id="s-<%= p.id %>-<%= n %>" name="score" value="<%= n %>" required><label for="s-<%= p.id %>-<%= n %>" aria-label="<%= n %> star<%= n === 1 ? '' : 's' %>">★</label><% }) %>
+</div>
+</fieldset>
+<label>Comment (optional)<textarea name="comment" placeholder="Quality, communication, timeliness…"></textarea></label>
+<div class="row"><button class="btn" type="submit">Submit rating</button></div>
+</form>
+<% }) %>
+</section>
+<% } %>
+
+<% if (user.role === 'admin') { %>
+<form class="panel" method="post" action="/trades/<%= trade.id %>/status">
+<h2>Admin: update status and record payments</h2>
+<%- hidden %>
+<div class="form">
+<label>New status<select name="status"><% [...h.TRADE_STEPS, 'cancelled'].forEach(s => { %><option value="<%= s %>"<%= s === trade.status ? ' selected' : '' %>><%= h.STATUS_LABELS[s] %></option><% }) %></select></label>
+<label>Note, e.g. payment reference<input name="note"></label>
+</div>
+<div class="row"><button class="btn" type="submit">Update trade</button></div>
+</form>
+<% if (trade.funding_status === 'funded') { %>
+<form class="panel" method="post" action="/trades/<%= trade.id %>/funding-status">
+<h2>Admin: trade finance</h2>
+<%- hidden %>
+<label>Repayment reference<input name="note"></label>
+<div class="row"><button class="btn" type="submit">Mark funding as repaid</button></div>
+</form>
+<% } %>
+<% } %>
+
+<section class="panel">
+<h2>Activity</h2>
+<% if (!events.length) { %><p class="empty">No activity yet.</p><% } %>
+<% events.forEach(e => { %>
+<div class="review"><p class="small-text"><strong><%= h.STATUS_LABELS[e.event] || h.FUNDING_LABELS[e.event] || h.cap(e.event.replace('_', ' ')) %></strong> · <%= e.user_name || 'KilimoSA' %> · <%= h.date(e.created_at) %></p><% if (e.note) { %><p class="muted small-text"><%= e.note %></p><% } %></div>
+<% }) %>
+</section>
+<%- include('partials/app-end') %>

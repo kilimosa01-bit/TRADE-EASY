@@ -1,0 +1,14 @@
+<%- include('partials/head') %>
+<%- include('partials/site-header') %>
+<main>
+<%- include('partials/insights-nav') %>
+<section class="section" style="padding-top:40px">
+<div class="wrap stack" style="gap:28px">
+<p class="muted" style="max-width:720px">Short lessons on trading, prices, quality, finance and exporting. Some videos are free for everyone, some need a free KilimoSA account, and premium courses are coming soon.</p>
+<% if (!videos.length) { %><p class="empty">Video lessons are coming soon.</p><% } %>
+<div class="post-grid"><% videos.forEach(v => { %><%- include('partials/video-card', { v }) %><% }) %></div>
+</div>
+</section>
+<%- include('partials/subscribe') %>
+</main>
+<%- include('partials/site-footer') %>

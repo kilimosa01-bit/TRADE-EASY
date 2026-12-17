@@ -1,0 +1,24 @@
+<%- include('partials/app-start') %>
+<div class="row between">
+<div class="stack" style="gap:4px"><p class="small-text"><a href="/admin/insights">← Insights</a></p><h1>Subscribers (<%= subs.length %>)</h1></div>
+<a class="btn" href="/admin/subscribers.csv">Download as spreadsheet (CSV)</a>
+</div>
+<p class="muted small-text">People who signed up for Insights updates. Only email them about KilimoSA Insights, and remove anyone who asks to leave.</p>
+<section class="panel">
+<% if (!subs.length) { %><p class="empty">No subscribers yet.</p><% } else { %>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr>
+<th scope="col" style="width:40%">Email</th>
+<th scope="col" style="width:25%">Name</th>
+<th scope="col" style="width:20%">Interest</th>
+<th scope="col" style="width:15%">Joined</th>
+</tr></thead>
+<tbody>
+<% subs.forEach(s => { %>
+<tr><th scope="row"><%= s.email %></th><td><%= s.name || '—' %></td><td><%= h.cap(s.interest || '') || '—' %></td><td><%= h.date(s.created_at) %></td></tr>
+<% }) %>
+</tbody>
+</table></div>
+<% } %>
+</section>
+<%- include('partials/app-end') %>

@@ -1,0 +1,70 @@
+<%- include('partials/head') %>
+<%- include('partials/site-header') %>
+<main>
+<%- include('partials/insights-nav') %>
+
+<% if (openComps.length) { const c = openComps[0]; %>
+<section class="wrap" style="padding-top:32px">
+<div class="comp-banner">
+<div class="stack" style="gap:6px;flex:1 1 420px">
+<p class="eyebrow" style="color:var(--lime)">Writing competition · now open</p>
+<h2 style="font-size:28px"><%= c.title %></h2>
+<p><%= c.theme || '' %></p>
+<p class="small-text">Prize: <strong><%= c.prize_amount ? h.money(c.prize_amount, c.prize_currency) : 'To be announced' %></strong> · Open to <%= h.AUDIENCES[c.audience].toLowerCase() %><%= c.closes_on ? ' · Closes ' + h.date(c.closes_on) : '' %></p>
+</div>
+<a class="btn ghost" href="/insights/competitions/<%= c.slug %>">Enter the competition</a>
+</div>
+</section>
+<% } %>
+
+<section class="section" style="padding-top:40px">
+<div class="wrap stack" style="gap:28px">
+<% if (!posts.length) { %><p class="empty">The first articles are on their way. Subscribe below to hear when they're published.</p><% } else { const lead = posts[0]; %>
+<div class="front">
+<article class="lead-story">
+<% if (lead.cover_url) { %><a href="/insights/articles/<%= lead.slug %>" class="post-cover" aria-hidden="true" tabindex="-1"><img src="<%= lead.cover_url %>" alt=""></a><% } %>
+<p class="kicker"><% if (lead.access === 'premium') { %><span class="badge-premium">Premium</span> <% } else if (lead.access === 'members') { %><span class="badge-members">Members</span> <% } %><%= lead.category || 'Insights' %></p>
+<h2><a href="/insights/articles/<%= lead.slug %>"><%= lead.title %></a></h2>
+<% if (lead.summary) { %><p class="standfirst"><%= lead.summary %></p><% } %>
+<p class="post-meta"><%= lead.author_name ? lead.author_name + ' · ' : '' %><%= h.date(lead.published_at) %> · <%= content.readingMinutes(lead.body) %> min read</p>
+</article>
+<aside class="headline-list" aria-label="More articles">
+<h2 class="rule-head">Latest</h2>
+<% posts.slice(1, 6).forEach(p => { %>
+<article>
+<p class="kicker"><% if (p.access === 'premium') { %><span class="badge-premium">Premium</span> <% } %><%= p.category || 'Insights' %></p>
+<h3><a href="/insights/articles/<%= p.slug %>"><%= p.title %></a></h3>
+</article>
+<% }) %>
+<a class="more-link" href="/insights/articles">All articles →</a>
+</aside>
+</div>
+<% } %>
+</div>
+</section>
+
+<section class="section" style="padding-top:24px">
+<div class="wrap stack" style="gap:28px">
+<div class="row between rule-head"><h2 style="font-size:28px">Videos</h2><a href="/insights/videos">All videos →</a></div>
+<% if (!videos.length) { %><p class="empty">Video lessons are coming soon.</p><% } %>
+<div class="post-grid"><% videos.forEach(v => { %><%- include('partials/video-card', { v }) %><% }) %></div>
+</div>
+</section>
+
+<section class="section" id="calendar">
+<div class="wrap stack" style="gap:28px">
+<div class="stack" style="gap:10px;max-width:680px">
+<p class="eyebrow">Market information</p>
+<h2 style="font-size:32px">Tanzania crop calendar</h2>
+<p class="muted">Main harvest windows for the crops traded on KilimoSA. Months are indicative and vary by region and season.</p>
+</div>
+<div class="cal"><div class="cal-in">
+<div class="cal-row head"><span>Crop</span><% h.MONTHS.forEach(m => { %><span><%= m %></span><% }) %></div>
+<% h.CROP_CALENDAR.forEach(c => { %><div class="cal-row"><span style="font-size:15px;font-weight:600"><%= c[0] %></span><% h.MONTHS.forEach((m, i) => { %><span class="cal-cell<%= c[1].includes(i) ? ' on' : '' %>" title="<%= c[0] %>: <%= m %><%= c[1].includes(i) ? ' (harvest)' : '' %>"></span><% }) %></div><% }) %>
+</div></div>
+</div>
+</section>
+
+<%- include('partials/subscribe') %>
+</main>
+<%- include('partials/site-footer') %>

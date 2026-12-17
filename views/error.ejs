@@ -1,0 +1,8 @@
+<%- include('partials/head') %>
+<%- include('partials/site-header') %>
+<main class="section"><div class="wrap stack" style="max-width:640px">
+<h1 style="font-size:36px"><%= title %></h1>
+<p class="lead"><%= message %></p>
+<div class="row"><a class="btn" href="<%= user ? '/dashboard' : '/' %>"><%= user ? 'Go to my dashboard' : 'Go to the home page' %></a></div>
+</div></main>
+<%- include('partials/site-footer') %>

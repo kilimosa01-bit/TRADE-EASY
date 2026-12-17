@@ -1,0 +1,92 @@
+<%- include('partials/app-start') %>
+<div class="row between">
+<div class="stack" style="gap:4px"><h1>Insights</h1><p class="muted small-text">Articles, videos and writing competitions on the public Insights pages.</p></div>
+<div class="row">
+<a class="btn ghost" href="/insights">View Insights</a>
+<a class="btn" href="/admin/posts/new">+ New article</a>
+<a class="btn" href="/admin/videos/new">+ Add video</a>
+<a class="btn" href="/admin/competitions/new">+ New competition</a>
+</div>
+</div>
+
+<div class="grid small">
+<div class="tile"><p class="muted small-text">Published articles</p><p class="v"><%= posts.filter(p => p.status === 'published').length %></p></div>
+<div class="tile"><p class="muted small-text">Published videos</p><p class="v"><%= videos.filter(v => v.status === 'published').length %></p></div>
+<div class="tile"><p class="muted small-text">Competition entries</p><p class="v"><%= comps.reduce((a, c) => a + c.entries, 0) %></p></div>
+<div class="tile"><p class="muted small-text">Subscribers</p><p class="v"><%= subscriberCount %></p><p class="small-text"><a href="/admin/subscribers">See list</a></p></div>
+</div>
+
+<section class="panel">
+<h2>Competitions</h2>
+<% if (!comps.length) { %><p class="empty">No competitions yet. <a href="/admin/competitions/new">Create the first one</a>.</p><% } else { %>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr>
+<th scope="col" style="width:34%">Competition</th>
+<th scope="col" style="width:16%">Prize</th>
+<th scope="col" style="width:20%">Dates</th>
+<th scope="col" class="r" style="width:12%">Entries</th>
+<th scope="col" style="width:18%">Status</th>
+</tr></thead>
+<tbody>
+<% comps.forEach(c => { %>
+<tr>
+<th scope="row"><a href="/admin/competitions/<%= c.id %>"><%= c.title %></a></th>
+<td><%= c.prize_amount ? h.money(c.prize_amount, c.prize_currency) : '—' %></td>
+<td><%= h.date(c.opens_on) %> – <%= h.date(c.closes_on) %></td>
+<td class="r"><%= c.entries %></td>
+<td><span class="chip <%= c.status === 'open' ? 'green' : c.status === 'draft' ? '' : 'amber' %>"><%= h.cap(c.status) %></span></td>
+</tr>
+<% }) %>
+</tbody>
+</table></div>
+<% } %>
+</section>
+
+<section class="panel">
+<h2>Articles</h2>
+<% if (!posts.length) { %><p class="empty">No articles yet. <a href="/admin/posts/new">Write the first one</a>.</p><% } else { %>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr>
+<th scope="col" style="width:40%">Title</th>
+<th scope="col" style="width:14%">Topic</th>
+<th scope="col" style="width:12%">Readers</th>
+<th scope="col" style="width:18%">Updated</th>
+<th scope="col" style="width:16%">Status</th>
+</tr></thead>
+<tbody>
+<% posts.forEach(p => { %>
+<tr>
+<th scope="row"><a href="/admin/posts/<%= p.id %>/edit"><%= p.title %></a></th>
+<td><%= p.category || '—' %></td>
+<td><% if (p.access === 'premium') { %><span class="badge-premium">Premium</span><% } else if (p.access === 'members') { %><span class="badge-members">Members</span><% } else { %>Free<% } %></td>
+<td><%= h.date(p.updated_at) %></td>
+<td><span class="chip <%= p.status === 'published' ? 'green' : '' %>"><%= p.status === 'published' ? 'Published' : 'Draft' %></span></td>
+</tr>
+<% }) %>
+</tbody>
+</table></div>
+<% } %>
+</section>
+
+<section class="panel">
+<h2>Videos</h2>
+<% if (!videos.length) { %><p class="empty">No videos yet. <a href="/admin/videos/new">Add the first one</a>.</p><% } else { %>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr>
+<th scope="col" style="width:50%">Title</th>
+<th scope="col" style="width:30%">Who can watch</th>
+<th scope="col" style="width:20%">Status</th>
+</tr></thead>
+<tbody>
+<% videos.forEach(v => { %>
+<tr>
+<th scope="row"><a href="/admin/videos/<%= v.id %>/edit"><%= v.title %></a></th>
+<td><%= h.VIDEO_ACCESS[v.access] %></td>
+<td><span class="chip <%= v.status === 'published' ? 'green' : '' %>"><%= v.status === 'published' ? 'Published' : 'Hidden' %></span></td>
+</tr>
+<% }) %>
+</tbody>
+</table></div>
+<% } %>
+</section>
+<%- include('partials/app-end') %>

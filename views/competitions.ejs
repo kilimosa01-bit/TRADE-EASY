@@ -1,0 +1,32 @@
+<%- include('partials/head') %>
+<%- include('partials/site-header') %>
+<main>
+<%- include('partials/insights-nav') %>
+<section class="section" style="padding-top:40px">
+<div class="wrap stack" style="gap:28px">
+<div class="stack" style="gap:10px;max-width:760px">
+<h2 style="font-size:32px">Monthly writing competitions</h2>
+<p class="muted">Every month KilimoSA invites the public and university students to write about agriculture and trade in Africa. Winners receive a cash prize, and the best entries are published here on Insights.</p>
+</div>
+<% if (!comps.length) { %><p class="empty">The first competition will be announced soon. Subscribe below so you don't miss it.</p><% } %>
+<% comps.forEach(c => { %>
+<div class="card comp-card">
+<div class="row between">
+<div class="stack" style="gap:6px;flex:1 1 420px">
+<p class="post-meta"><% if (c.accepting) { %><span class="chip green">Open for entries</span><% } else if (c.status === 'closed') { %><span class="chip">Closed · winners announced</span><% } else if (c.status === 'judging') { %><span class="chip amber">Judging</span><% } else { %><span class="chip amber">Opens <%= h.date(c.opens_on) %></span><% } %></p>
+<h3 style="font-size:24px"><a href="/insights/competitions/<%= c.slug %>"><%= c.title %></a></h3>
+<% if (c.theme) { %><p><%= c.theme %></p><% } %>
+<p class="small-text muted">Prize: <strong><%= c.prize_amount ? h.money(c.prize_amount, c.prize_currency) : 'To be announced' %></strong> · <%= h.AUDIENCES[c.audience] %><%= c.closes_on ? ' · Closes ' + h.date(c.closes_on) : '' %></p>
+<% if (c.winners.length) { %>
+<p class="small-text">Winner<%= c.winners.length > 1 ? 's' : '' %>: <% c.winners.forEach((w, i) => { %><%= i ? ', ' : '' %><% if (w.post_slug) { %><a href="/insights/articles/<%= w.post_slug %>"><%= w.name %></a><% } else { %><%= w.name %><% } %><%= w.university ? ' (' + w.university + ')' : '' %><% }) %></p>
+<% } %>
+</div>
+<a class="btn<%= c.accepting ? '' : ' ghost' %>" href="/insights/competitions/<%= c.slug %>"><%= c.accepting ? 'Enter now' : 'View details' %></a>
+</div>
+</div>
+<% }) %>
+</div>
+</section>
+<%- include('partials/subscribe') %>
+</main>
+<%- include('partials/site-footer') %>
